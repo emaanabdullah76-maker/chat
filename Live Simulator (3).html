@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Live Simulator</title>
+<meta name="claude:search" content="A phone-style live video simulator with a camera background, LIVE badge, viewer count, floating hearts and about 300 fake viewers who post English and Urdu comments. Choose a topic, go live, and use the lock button so the back button needs two presses. Made for fun, looks like a social app live screen.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--muted:rgba(255,255,255,.72);--glass:rgba(20,20,20,.45);--line:rgba(255,255,255,.35);--pink:#ff2f6b;--plum:#c4208f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#app{position:relative;height:100%;max-width:480px;margin:0 auto;overflow:hidden;background:#111}
+#bg,#v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#bg{background:radial-gradient(circle at 30% 20%,#4a1d6b,#1b1030 45%,#0a0a12)}
+#v{transform:scaleX(-1);display:none}
+section{position:absolute;inset:0;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+#start{justify-content:flex-end;padding:20px;background:linear-gradient(transparent 20%,rgba(0,0,0,.85))}
+#start h1{font-size:28px;margin:0 0 4px}
+#start p{margin:0 0 16px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--glass);color:var(--ink);padding:9px 14px;border-radius:999px;font:inherit;cursor:pointer}
+.chip.on{background:var(--ink);color:#000;border-color:var(--ink)}
+#uname{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:inherit;margin-bottom:14px}
+.go{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(45deg,var(--pink),var(--plum));color:#fff;font:600 16px inherit;cursor:pointer}
+.top{display:flex;align-items:center;gap:10px;padding:12px 12px 8px}
+.me{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.ring{width:46px;height:46px;border-radius:50%;padding:2.5px;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);flex:none}
+.ring img{width:100%;height:100%;border-radius:50%;border:2px solid #111;display:block;object-fit:cover}
+.nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{background:#e8165f;border-radius:999px;padding:7px 15px;font-weight:600;font-size:13px;letter-spacing:.3px}
+.eye{display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.35);border-radius:999px;padding:6px 10px;font-size:13px}
+.ib{width:38px;height:38px;border-radius:50%;border:0;background:transparent;color:#fff;font-size:22px;cursor:pointer;flex:none;display:grid;place-items:center}
+.ib.on{background:rgba(255,255,255,.22)}
+#mid{flex:1;position:relative;min-height:0}
+#hearts{position:absolute;right:10px;bottom:0;width:70px;height:60%;pointer-events:none}
+.h{position:absolute;bottom:0;right:10px;font-size:26px;line-height:1;animation:rise var(--d,3.6s) ease-out forwards}
+@keyframes rise{0%{transform:translate(0,0) scale(.4);opacity:0}12%{opacity:1}100%{transform:translate(var(--x),-340px) scale(1.1);opacity:0}}
+#cm{position:absolute;left:0;right:70px;bottom:0;max-height:48%;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:0 12px 8px;scrollbar-width:none;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent,#000 12%);mask-image:linear-gradient(transparent,#000 12%)}#cm::-webkit-scrollbar{display:none}#cm>:first-child{margin-top:auto}
+.c{display:flex;gap:9px;align-items:flex-start;animation:up .25s ease-out;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+@keyframes up{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.c img{width:42px;height:42px;border-radius:50%;flex:none}
+.c b{font-weight:600;display:block;font-size:14px}
+.c span{word-break:break-word;font-size:14px}
+.j{font-size:13px;color:var(--muted);padding-left:41px}
+.bar{display:flex;gap:10px;align-items:center;padding:8px 12px 12px}
+#in{flex:1;padding:11px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;font:inherit}
+#in::placeholder{color:var(--muted)}
+#toast{position:absolute;left:50%;top:84px;transform:translateX(-50%);background:rgba(0,0,0,.8);padding:8px 14px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+#toast.s{opacity:1}
+#end{position:absolute;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:flex-end}
+.sheet{width:100%;background:#262626;border-radius:16px 16px 0 0;padding:20px;text-align:center}
+.sheet h2{margin:0 0 6px;font-size:18px}
+.sheet p{margin:0 0 16px;color:var(--muted)}
+.sheet button{width:100%;padding:13px;border:0;border-radius:10px;font:600 15px inherit;cursor:pointer;margin-top:8px;background:#363636;color:#fff}
+.sheet .red{background:var(--pink)}
+#tray{position:absolute;right:12px;bottom:70px;display:flex;flex-direction:column;gap:6px;background:rgba(30,30,30,.92);padding:8px;border-radius:999px}#tray button{border:0;background:none;font-size:24px;cursor:pointer;padding:2px}.note{display:flex;gap:12px;align-items:center;background:rgba(38,38,38,.92);border-radius:12px;padding:12px 14px;font-size:14px}.note i{width:34px;height:34px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font-style:normal;font-weight:700;flex:none}.pick{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:inherit;margin-bottom:10px;cursor:pointer}.pick img,.pick i{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}.pick i{background:rgba(255,255,255,.2);display:grid;place-items:center;font-style:normal;font-size:22px}
+.c{cursor:pointer}.vrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;color:var(--muted);font-size:14px}.vrow select{background:var(--glass);color:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}#pin{position:absolute;left:12px;right:70px;top:4px;display:flex;gap:10px;align-items:center;background:rgba(30,30,30,.85);border-radius:14px;padding:8px 10px;font-size:13px;z-index:2}#pin img{width:30px;height:30px;border-radius:50%;flex:none}#pin b{display:block;font-weight:600}#pin button{margin-left:auto;border:0;background:none;color:#fff;font-size:16px;cursor:pointer}#nw{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);border:0;border-radius:999px;background:rgba(255,255,255,.92);color:#000;padding:7px 14px;font:600 13px inherit;cursor:pointer;z-index:2}#pm,#om,#qm{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;z-index:5}.sheet2{width:100%;background:#262626;border-radius:14px 14px 0 0;padding:8px 0 18px;max-height:70%;overflow:auto}.hd{width:38px;height:4px;border-radius:2px;background:#5a5a5a;margin:4px auto 10px}.row{display:block;width:100%;text-align:left;padding:15px 22px;border:0;background:none;color:#fff;font:inherit;font-size:15px;cursor:pointer}.row.r{color:#ff4d6d}.st{text-align:center;font-weight:600;padding:2px 0 8px}#ql{padding:0 0 4px;color:var(--muted)}#ql:not(:empty){text-align:center}#side{position:absolute;right:6px;top:76px;display:flex;flex-direction:column;gap:14px}#side .ib,.bar .ib{filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+@media (prefers-reduced-motion:reduce){.h{animation-duration:1.4s}.c{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="bg"></div><video id="v" autoplay playsinline muted></video>
+
+  <section id="start">
+    <h1>Go live</h1>
+    <p>Pick what your live is about. Viewers will comment around it.</p>
+    <div class="chips" id="chips">
+      <button class="chip on" data-t="chat">Just chatting</button>
+      <button class="chip" data-t="game">Gaming</button>
+      <button class="chip" data-t="qa">Q&amp;A</button>
+      <button class="chip" data-t="music">Music</button>
+    </div>
+    <button class="pick" id="pick"><i id="pi">+</i><img id="pp" alt="" hidden><span id="pt">Add profile photo</span></button><input type="file" id="file" accept="image/*" hidden>
+    <input id="uname" maxlength="20" placeholder="Your username" value="emaan">
+    <div class="vrow"><label><input type="checkbox" id="vc" checked> Viewers react to my voice</label><select id="lang"><option value="en-US">English</option><option value="ur-PK">Urdu</option><option value="ar-IQ">Arabic</option></select></div>
+    <button class="go" id="go">Go live</button>
+  </section>
+
+  <section id="live" hidden>
+    <div class="top">
+      <div class="ring"><img id="myav" alt=""></div><div class="me"><span class="nm" id="myname"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></div><span class="badge">LIVE</span><span class="eye"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="count">0</span></span>
+      <button class="ib" id="x" title="End live"><svg width="26" height="26" viewBox="0 0 24 24" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </div>
+    <div id="mid"><div id="pin" hidden></div><div id="cm"></div><button id="nw" hidden>↓ New comments</button><div id="hearts"></div></div>
+    <div class="bar"><input id="in" placeholder="Comment" maxlength="120"><button class="ib" id="qb" title="Questions"></button><button class="ib" id="gb" title="Add guest"></button><button class="ib" id="sb" title="Share"></button><button class="ib" id="mb" title="Options"></button></div>
+    <div id="side"><button class="ib" id="flip" title="Flip camera"></button><button class="ib" id="mic" title="Microphone"></button><button class="ib" id="cam" title="Camera"></button></div>
+  </section>
+
+  <div id="end" hidden><div class="sheet"><h2 id="et">End live video now?</h2><p id="ep">Your viewers will be disconnected.</p><button class="red" id="yes">End now</button><button id="no">Cancel</button></div></div>
+  <div id="pm" hidden><div class="sheet2"><div class="hd"></div><button class="row" id="pinb"></button><button class="row r" id="rep">Report</button><button class="row r" id="blk"></button></div></div>
+  <div id="om" hidden><div class="sheet2"><div class="hd"></div><button class="row" id="cmt"></button></div></div>
+  <div id="qm" hidden><div class="sheet2"><div class="hd"></div><div class="st">Questions</div><div id="ql"></div></div></div>
+  <div id="toast"></div>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var topic="chat",live=false,locked=true,lastBack=0,t0=0,peak=0,stream=null,timers=[],myPic="",stick=true,phase="normal",pinned=null,cur=null,recentS=[],partner=null,SM=null,smTried=false,cmOff=false,facing="user";
+var FIRST=["Ayesha","Ali","Hamza","Zara","Usman","Fatima","Bilal","Hina","Danish","Sana","Ahmed","Maryam","Hassan","Noor","Zain","Iqra","Talha","Laiba","Faizan","Areeba","Saad","Mahnoor","Rayyan","Kinza","Owais","Sidra","Daniyal","Eman","Shahzaib","Alina","Waqas","Rida","Junaid","Anaya","Kamran","Dua","Arsalan","Mehwish","Taha","Aiza"];
+var LAST=["khan","malik","raza","shah","jaf","qadir","rashid","salih","hamad","ali"];
+var FM=["Ayesha","Maryem","Sofya","Gashbin","Lava","Zhina","Rojin","Shilan","Havin","Nian","Hana","Lana","Dilan","Layla","Nour","Rima","Yasmin","Zainab","Amal","Dalia","Reem","Noura","Aya","Hiba","Sara","Zara","Fatima","Hina","Sana","Noor","Iqra","Kinza","Dua","Alina","Rida","Aiza"];
+var MA=["Hawar","Karwan","Dilshad","Rebwar","Aram","Shwan","Zana","Peshraw","Omar","Yusuf","Khalid","Mustafa","Hussein","Ahmad","Karim","Sarbast","Bryar","Hemin","Kawa","Diyar","Ali","Hamza","Usman","Bilal","Danish","Ahmed","Hassan","Zain","Talha","Saad","Owais","Faizan","Waqas","Junaid","Kamran","Taha"];
+var COL=[["#feda75","#d62976"],["#4f5bd5","#962fbf"],["#fa7e1e","#d62976"],["#00c6ff","#0072ff"],["#f857a6","#ff5858"],["#11998e","#38ef7d"],["#7f00ff","#e100ff"],["#f7971e","#ffd200"]];
+var GEN=["hiii","hello 👋","Salam everyone","walaikum assalam","kaisay ho?","how are you guys","audio clear hai","video quality nice","can you see my comment?","first time here, love it","bohat acha lag raha hai","mashallah","haha 😂","sahi hai bhai","hello from Lahore","hello from Karachi","anyone from Islamabad?","who else is early","lighting is good","اسلام علیکم","بہت اچھا","کیا حال ہے؟","زبردست","just joined, what did I miss?","chalo sab ko hi","this is fun","aaj mood acha hai"];
+var TOP={
+chat:["what are you doing today?","tell us something funny","how was your day","chai ya coffee? ☕","please shoutout me","kitne baje uthe aaj?","what did you eat today","same here 😂","bhai kya chal raha hai","I love this vibe","aaj weather kaisa hai wahan?"],
+game:["which game is this?","bro that was clutch","play ranked next","ping kitna hai?","pubg khelo","what’s your rank?","gg","nice aim 🔥","best settings?","fifa khelo bhai","lag ho raha hai?","what’s your setup?"],
+qa:["can I ask something?","what do you study?","how did you start?","advice for beginners?","kaisay start kiya?","which city are you from?","please answer my question","future plans kya hain?","tips for exams?","what motivates you?"],
+music:["play something slow","song name?","this song is 🔥","please play Atif Aslam","next song pls","who sings this?","voice is amazing","sing karo na","can you sing for us?","kya baat hai 👏","volume thora up karo"]};
+var EMO=["🔥🔥🔥","😂😂","❤️❤️","👏👏","😍","🙌","💯","🥹❤️","😮","🤣🤣🤣"];
+var FAN=["love you ❤️","mashallah ❤️","zabardast","so good","best live ever","big fan 🙌","you’re the best","allah bless you"];
+var GR=["Salam 👋","slaw bro","marhaba habibi","ahlan wa sahlan","hello hello 😄","good evening everyone","hii from Sulaymani","السلام عليكم","سڵاو بەڕێز","shlonak habibi?","chony bro?","hey hey 🙌","Salam from Erbil","good night from Duhok","hello from Baghdad"];
+var CO=["from Iraq 🇮🇶","Kurdistan here 🌞","Pakistan 🇵🇰 here","UAE 🇦🇪 watching","Turkey 🇹🇷 here","watching from Lahore","Karachi squad 🙋","Sulaymaniyah 💛","Erbil is here","Duhok in the chat","Germany 🇩🇪 here, late night","UK 🇬🇧 here"];
+var QS=["who is near to you?","are you in Kurdistan?","how are studies going bro?","which university?","which country are you from?","how old are you?","what time is it there?","do you speak Kurdish?","where are you from exactly?","kya kar rahe ho aaj?","do you have exams soon?","favorite subject kya hai?","who’s your best friend?","can you say hi to Sulaymani?","what’s your dream job?","how’s the weather there?","are you alone right now?","what are you eating?","padhai kaisi chal rahi hai?","can you shoutout me please?","kitne followers hain?","city mein rehte ho ya village?"];
+var AP=["you’re doing great bro","so proud of you","keep it up 🙌","respect 🙌","best live today","mashallah nice energy","underrated, fr","tabarakallah 🤍","you deserve more followers","very genuine person","shukran for going live","love your vibe","zor bash bro","stay blessed ❤️","thank you for this live 🥹","bohat acha insaan lagte ho","support from Erbil 💛"];
+var EM=["🥹🥹","😭😭 so relatable","this made my day 😭❤️","feeling emotional rn","😂💀","🥲","🫶🫶","🤍🤍","🔥🔥🔥","😍😍","🥺","🙏❤️","wow 😮","I’m smiling for no reason 😭","okay this hit different"];
+var RM=["you look so handsome 😍","mashallah your smile ❤️","cutie alert 🙈","can you say hi to me? 🥺","love your voice 😍","someone is blushing here 🙈","marry me 😂😂","crush alert 😍","habibi ❤️","zor xosh bro 😍","your eyes mashallah 😍","stay like this always 🤍","you’re so sweet bro 🥹","my friends want a shoutout 🙈","everyone loves you here ❤️"];
+var RX=["❤️","❤️","❤️","❤️","❤️","😂","🔥","😭","👏"];var DEF="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#d9d9d9"/><circle cx="32" cy="25" r="10" fill="#8e8e8e"/><path d="M12 56c2-13 12-17 20-17s18 4 20 17z" fill="#8e8e8e"/></svg>');var REPLY=["haha 😂","yes!","bilkul","same here","agree 💯","lol","sahi kaha","true 😄"];
+var viewers=[],recent=[];
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function av(name,c){var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#g)"/><text x="32" y="42" font-size="30" font-family="Arial" font-weight="700" fill="#fff" text-anchor="middle">'+name[0].toUpperCase()+'</text></svg>';return "data:image/svg+xml,"+encodeURIComponent(s)}
+function mkViewers(){var used={},b=["chatty","chatty","chatty","asker","emoji","fan","hearter","hearter","lurker","lurker"];viewers=[];
+ while(viewers.length<4000){var g=Math.random()<.45?"f":"m",f=pick(g==="f"?FM:MA).toLowerCase(),n,r=Math.random();
+  n=r<.25?f+"_"+pick(LAST):r<.45?f+"."+pick(LAST):r<.6?f+Math.floor(Math.random()*999):r<.75?"_"+f+"_":r<.9?f+pick(LAST)+Math.floor(Math.random()*99):"the."+f;
+  if(used[n])continue;used[n]=1;var c=pick(COL);
+  viewers.push({n:n,d:Math.random()<.2,c:c,g:g,b:(g==="f"&&Math.random()<.3)?"flirty":pick(b),on:false,said:0})}}
+function vimg(v){return v.img||(v.img=v.d?DEF:av(v.n,v.c))}
+function toast(t){var e=$("toast");e.textContent=t;e.className="s";clearTimeout(toast.k);toast.k=setTimeout(function(){e.className=""},2200)}
+function heart(em){if(!live)return;var d=document.createElement("div");em=typeof em==="string"?em:pick(RX);
+ d.className="h";d.style.setProperty("--x",(Math.random()*36-18)+"px");d.style.setProperty("--d",(3.2+Math.random()*1.2)+"s");
+ d.textContent=em;
+ d.addEventListener("animationend",function(){d.remove()});$("hearts").appendChild(d)}
+function addC(name,img,text,j){var cm=$("cm"),e=document.createElement("div");
+ if(j){e.className="j";e.textContent=name+" joined"}else{e.className="c";var i=document.createElement("img");i.src=img;i.alt="";var w=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span");b.textContent=name;s.textContent=text;w.appendChild(b);w.appendChild(s);e.appendChild(i);e.appendChild(w)}
+ cm.appendChild(e);if(!j&&name){e._d={n:name,i:img,t:text};e.addEventListener("click",function(){pm(e._d)})}while(cm.children.length>150)cm.removeChild(cm.firstChild);if(stick)cm.scrollTop=cm.scrollHeight;else if(!j)$("nw").hidden=false}
+function phases(){if(!live)return;var r=Math.random();phase=r<.32?"normal":r<.52?"q":r<.68?"slow":r<.84?"hype":"roast";timers.push(setTimeout(phases,18000+Math.random()*20000))}
+function textFor(v){var r=Math.random(),b=v.b,tq=TOP[topic].filter(function(x){return x.indexOf("?")>-1});
+ if(phase==="q"&&!partner&&r<.55)return pick(QS.concat(tq));
+ if(phase==="hype"&&r<.5)return pick(r<.25?EMO:AP);
+ if(b==="emoji")return pick(EMO);
+ if(b==="flirty")return r<.6?pick(RM):r<.8?pick(EMO):pick(GR);
+ if(b==="fan")return r<.45?pick(AP):r<.7?pick(EM):pick(FAN);
+ if(b==="asker")return r<.6?pick(QS):pick(TOP[topic]);
+ if(phase==="roast"&&r<.6)return pick(r<.35?ROAST:WEIRD);
+ if(r<.07)return pick(ROAST);if(r<.13)return pick(WEIRD);
+ return r<.25?pick(GR):r<.4?pick(CO):r<.6?pick(GEN):pick(TOP[topic])}
+function updCount(){var n=viewers.filter(function(v){return v.on}).length;$("count").textContent=n>=1000?(n/1000).toFixed(1)+"K":n;if(n>peak)peak=n;return n}
+function churn(){if(!live)return;nudge();var el=(Date.now()-t0)/1000,base=el<60?30+970*(el/60):Math.min(4000,1000+3000*((el-60)/240)),target=base*(1+(Math.random()*.03-.015));
+ var act=[],off=[],last=null;viewers.forEach(function(v){if(!v.x)(v.on?act:off).push(v)});
+ var lv=Math.floor(act.length*.004*Math.random());for(var j=0;j<lv;j++){pick(act).on=false}
+ var gap=target-act.length+lv;
+ if(gap>0&&off.length){var k=Math.min(off.length,Math.max(1,Math.round(gap*.4)));for(var i=0;i<k;i++){var v=off.splice(Math.floor(Math.random()*off.length),1)[0];v.on=true;if(v.b!=="lurker")last=v}}
+ else if(gap<-20){for(var m=0;m<8;m++){pick(act).on=false}}
+ if(last&&Math.random()<.3)addC(last.n,0,"",1);
+ updCount();timers.push(setTimeout(churn,500+Math.random()*300))}
+function talk(){if(!live)return;var act=viewers.filter(function(v){return v.on&&v.b!=="lurker"&&v.b!=="hearter"&&v.said<4});
+ if(act.length&&!cmOff){var v=pick(act),t=textFor(v);if(partner&&t.indexOf("?")>-1)t=pick(Math.random()<.5?EMO:AP);if(recent.indexOf(t)<0||Math.random()<.1){v.said++;recent.push(t);if(recent.length>25)recent.shift();recentS.push(v);if(recentS.length>80)recentS.shift();addC(v.n,vimg(v),t)}}
+ var n=updCount();if(Math.random()<Math.min(.85,.25+n/350))setTimeout(function(){heart()},Math.random()*700);
+ var mul=phase==="q"?1.8:phase==="slow"?2.6:phase==="hype"?.55:phase==="roast"?.8:1;if(partner)mul*=2.4;timers.push(setTimeout(talk,(Math.max(450,1700-n*4)+Math.random()*600)*mul))}
+function startLive(){live=true;t0=Date.now();peak=0;locked=true;stick=true;phase="normal";cmOff=false;$("in").disabled=false;$("in").placeholder="Comment";
+ $("start").hidden=true;$("live").hidden=false;$("cm").innerHTML='<div class="note"><i>i</i><div>Your live is public. Anyone can watch and comment.</div></div>';recent=[];mkViewers();
+ var un=$("uname").value.trim()||"you";$("myname").textContent=un;$("myav").src=myPic||av(un,COL[0]);
+ history.pushState(null,"","#live");churn();talk();phases();if($("vc").checked)listen(true);else $("mic").innerHTML=MICOFF;toast("Live started")}
+function stopLive(){if(!live)return;live=false;listen(false);pinned=null;showPin();timers.forEach(clearTimeout);timers=[];
+ if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
+ $("v").style.display="none";$("end").hidden=true;$("live").hidden=true;$("start").hidden=false;
+ var m=Math.round((Date.now()-t0)/60000*10)/10;toast("Live ended • peak "+peak+" viewers • "+m+" min");
+ if(location.hash==="#live"){try{history.replaceState(null,"","#")}catch(e){}}}
+$("chips").addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;topic=b.dataset.t;[].forEach.call(document.querySelectorAll(".chip"),function(c){c.classList.toggle("on",c===b)})});
+$("go").addEventListener("click",function(){
+ var done=function(){startLive()};
+ if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false}).then(function(s){stream=s;var v=$("v");v.srcObject=s;v.style.display="block";done()}).catch(function(e){done();toast("Camera error: "+(e&&e.name?e.name:"unknown")+". Plain background used.")})
+ }else{done()}});
+$("cm").addEventListener("scroll",function(){stick=this.scrollHeight-this.scrollTop-this.clientHeight<60;if(stick)$("nw").hidden=true});
+$("nw").addEventListener("click",function(){var c=$("cm");c.scrollTop=c.scrollHeight;stick=true;this.hidden=true});
+function pm(d){cur=d;var me=d.n===$("myname").textContent;$("pinb").textContent=pinned&&pinned.t===d.t&&pinned.n===d.n?"Unpin comment":"Pin comment";$("rep").hidden=me;$("blk").hidden=me;$("blk").textContent="Block "+d.n;$("pm").hidden=false}
+function showPin(){var p=$("pin");if(!pinned){p.hidden=true;return}p.innerHTML="";var i=document.createElement("img");i.src=pinned.i;i.alt="";var w=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span"),x=document.createElement("button");b.textContent="📌 "+pinned.n;s.textContent=pinned.t;x.textContent="✕";x.addEventListener("click",function(){pinned=null;showPin()});w.appendChild(b);w.appendChild(s);p.appendChild(i);p.appendChild(w);p.appendChild(x);p.hidden=false}
+$("pinb").addEventListener("click",function(){pinned=(pinned&&pinned.t===cur.t&&pinned.n===cur.n)?null:cur;showPin();$("pm").hidden=true;toast(pinned?"Comment pinned":"Comment unpinned")});
+$("rep").addEventListener("click",function(){$("pm").hidden=true;toast("Thanks for reporting")});
+$("blk").addEventListener("click",function(){var n=cur.n,v=viewers.filter(function(x){return x.n===n})[0];if(v){v.x=true;v.on=false;if(partner&&partner.v===v)partner=null}[].slice.call($("cm").children).forEach(function(e){if(e._d&&e._d.n===n)e.remove()});if(pinned&&pinned.n===n){pinned=null;showPin()}$("pm").hidden=true;toast(n+" was blocked")});
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,listening=false;
+var RULES=[[/\b(salam|assalam|hello|hi|hey|slaw|marhaba|hii)\b/,["Salam! 👋","walaikum assalam","hello bro 😄","slaw slaw 🙌"]],[/(سلام|السلام|مرحبا)/,["walaikum assalam 🤍","marhaba habibi","سلام بھائی"]],[/\b(thanks|thank|shukran|shukriya|spas)\b/,["welcome bro ❤️","no problem 🤍","anytime 🙌"]],[/\b(how are you|how r u|kaisay|kaise|chony|shlonak)\b/,["alhamdulillah good, you?","all good bro 😄","great! hbu?","bashm, you?"]],[/\b(where|which country|from)\b/,["Kurdistan here 🌞","from Iraq 🇮🇶","Pakistan 🇵🇰 here","Lahore 🙋"]],[/\b(funny|joke|laugh|haha|lol)\b/,["😂😂","bro 💀","I can’t 😭😂"]],[/\b(love|like|favorite|favourite)\b/,["aww ❤️","same here 😍","love that 🤍"]],[/\b(study|studies|exam|exams|university|college|class)\b/,["good luck bro 🙌","exams kab hain?","same, studying too 😭","you got this 💪"]],[/\b(music|song|sing|play)\b/,["play it!","song name?","yes play that 🔥","sing karo 😍"]],[/\b(food|eat|eating|hungry|chai|tea|coffee)\b/,["bhai chai bhej do ☕","what are you eating?","now I’m hungry 😭"]],[/\b(sad|tired|stress|stressed|lonely|bad day)\b/,["stay strong bro 🤍","take some rest 🥺","we are here for you ❤️"]]];
+function hear(t){if(!live)return;if(handleUser(t))return;t=t.toLowerCase();var out=[];
+ RULES.forEach(function(r){if(r[0].test(t)){out.push(pick(r[1]));if(Math.random()<.6)out.push(pick(r[1]))}});
+ var w=t.split(/\s+/).filter(function(x){return x.length>4}).sort(function(a,b){return b.length-a.length})[0];
+ if(w&&Math.random()<.7)out.push(pick(["wait, “"+w+"”? 😂","talk more about "+w,w+" 😭🔥","yes bro, "+w+" fr"]));
+ if(!out.length)out.push(pick(["yes bro 😄","true","haha 😂","exactly","sahi keh rahe ho","go on 👀"]));
+ out=out.filter(function(x,i){return out.indexOf(x)===i}).slice(0,5);
+ var pool=viewers.filter(function(v){return v.on&&v.b!=="lurker"});
+ out.forEach(function(x,i){setTimeout(function(){if(!live||cmOff||!pool.length)return;var v=pick(pool);addC(v.n,vimg(v),x);heart()},900+i*1100+Math.random()*900)});
+ for(var h=0;h<2;h++)setTimeout(heart,Math.random()*1500)}
+function listen(on){if(!SR){if(on)toast("Voice reactions need Chrome or Edge");return}
+ listening=on;$("mic").innerHTML=on?MIC:MICOFF;
+ if(!on){if(rec){rec.onend=null;try{rec.stop()}catch(e){}}rec=null;return}
+ rec=new SR();rec.lang=$("lang").value;rec.continuous=true;rec.interimResults=false;
+ rec.onresult=function(e){hear(e.results[e.results.length-1][0].transcript)};
+ rec.onerror=function(e){if(e.error==="not-allowed"||e.error==="service-not-allowed"){listening=false;$("mic").innerHTML=MICOFF;toast("Mic blocked. Open the page in its own tab.")}};
+ rec.onend=function(){if(live&&listening){try{rec.start()}catch(e){}}};
+ try{rec.start()}catch(e){}}
+$("mic").addEventListener("click",function(){listen(!listening)});
+var ROAST=["bro your hair woke up before you 😭","who gave him the mic 💀","camera quality or your face? 😂","bro thinks he’s famous 😂","nobody asked 😂 jk jk","sit properly bro 😭","your wifi has more personality 💀","bro is live from the dark ages","mom is calling you, go 😂","that confidence is crazy fr","bhai thora handsome ban ke aao 😂","are you tired or is that your face? 😭"];
+var WEIRD=["did anyone else hear that?","eating cereal at 3am watching this","my cat is watching too 🐱","is this live or recorded?","my phone is at 2%, say bye 😭","bro blink twice if you’re ok","sir this is a Wendy’s 😂","hello? hello? can you hear me","who is this guy and why am I here 😂","I came for no reason and stayed","say my name please I’ll cry 🥹","my brother is also watching lol"];
+RM=RM.concat(["I dreamt about you last night 🙈","is it weird I’m smiling at my phone?","your voice is a lullaby 🥺","taking screenshots rn 🙈","are you single? asking for a friend 😂","my mom asks why I’m laughing alone 🙈","talk to me once 🥺"]);
+var PLACES={pakistan:"Pakistan",pakistani:"Pakistan",kurdistan:"Kurdistan",kurdish:"Kurdistan",kurd:"Kurdistan",iraq:"Iraq",iraqi:"Iraq",turkey:"Turkey",uae:"UAE",dubai:"UAE",india:"India",egypt:"Egypt",saudi:"Saudi Arabia",syria:"Syria",iran:"Iran",afghanistan:"Afghanistan",lahore:"Pakistan",karachi:"Pakistan",erbil:"Kurdistan",sulaymani:"Kurdistan",duhok:"Kurdistan",baghdad:"Iraq",arab:"Iraq"};
+var CITY={Kurdistan:["Sulaymaniyah","Erbil","Duhok"],Pakistan:["Lahore","Karachi","Islamabad"],Iraq:["Baghdad","Basra","Mosul"],Turkey:["Istanbul","Diyarbakir"],UAE:["Dubai","Sharjah"],India:["Delhi","Mumbai"],Egypt:["Cairo"],"Saudi Arabia":["Riyadh","Jeddah"],Syria:["Damascus"],Iran:["Tehran"],Afghanistan:["Kabul"]};
+var LG={ku:"Write the whole comment in Kurdish Sorani using the Kurdish Arabic-script alphabet, not English letters.",mix:"Write in English with one or two Kurdish words written in Kurdish script.",en:"Write in English, a little Roman Urdu or Arabic flavor is fine."};
+var KU=["سڵاو، تۆ زۆر جوانی 🙈","چۆنی؟ باشی؟ 🤍","زۆر سوپاس 🥹","لەگەڵت قسە کردن زۆر خۆشە 😍","تۆ خەڵکی کوێیت؟","دڵم خۆشە بەم لایڤە ❤️","زۆر شیرینی 🙈"];
+var ROM=["you make my day better 🥹","I can’t stop smiling talking to you 🙈","your voice melts me 🤍","you’re my favorite person on this live ❤️","can I be your special friend? 🥺","I’ll stay till the end just for you 😍"];
+var QL=["which country are you from?","what do you study?","do you talk to everyone like this? 😅","are you single? 🙈 jk"];
+var CT_RE=/(pakistan|iraq|kurdistan|turkey|india|egypt|dubai|uae|saudi|syria|iran|afghanistan|germany|usa)/;
+function nm(v){return v.n.split(/[._0-9]+/).filter(Boolean)[0]||v.n}
+function getSM(){if(smTried)return Promise.resolve(SM);smTried=true;try{return claude.use("sample").then(function(s){SM=s;return s},function(){return null})}catch(e){return Promise.resolve(null)}}
+function setP(v,pl){if(partner&&partner.v===v)return;var ct=pl||(Math.random()<.7?"Kurdistan":"Iraq");partner={v:v,ct:ct,city:pick(CITY[ct]||["Erbil"]),age:19+Math.floor(Math.random()*8),sub:pick(["English","medicine","law","engineering","art","business"]),hob:pick(["music","football","travel","cooking","drawing","gaming"]),hist:[],step:0,last:Date.now(),nudged:false}}
+function scripted(p,msg,first,lg){var l=(msg||"").toLowerCase(),a="",f=p.v.g==="f";if(lg==="ku")return pick(KU);
+ if(first)a="yes, I’m from "+p.ct+" 🙋"+(f?" and you look so handsome 😍":"");
+ else if(/(thank|shukran|spas)/.test(l))a=pick(["you’re welcome 🥹","aww anytime 🤍"]);
+ else if(/(which country|where are you|from where|where r u)/.test(l))a="I’m from "+p.city+", "+p.ct+" 🙈";
+ else if(/(your name|who are you)/.test(l))a="I’m "+nm(p.v)+" 🙈";
+ else if(/(how old|your age)/.test(l))a="I’m "+p.age+" 🙈";
+ else if(/(study|university|college|job)/.test(l))a="I study "+p.sub+" 📚";
+ else if(/(handsome|cute|beautiful|pretty)/.test(l))a="aww stop it 🙈";
+ else if(CT_RE.test(l))a="oh "+l.match(CT_RE)[1]+"! nice 😍";
+ else if(/(love|crush)/.test(l))a="I’m blushing rn 🙈";
+ var q=p.step<QL.length&&(first||Math.random()<.65)?QL[p.step++]:"";
+ var o=a?(a+(q?" "+q:"")):(q||pick(["haha you’re funny 😂","tell me more 🥺","you’re so sweet 🤍","wait really? 😮","say that again 😂"]));return f&&Math.random()<.5?o+" "+pick(ROM):o}
+function mkPrompt(p,first,lg){var f=p.v.g==="f";return "You are "+nm(p.v)+", a "+p.age+"-year-old "+(f?"girl":"guy")+" from "+p.city+", "+p.ct+", writing in the live comments of a friend’s live video. You are a "+p.sub+" student and you like "+p.hob+". Write ONE short casual comment, max 20 words, texting style, at most one emoji, PG only. "+LG[lg]+" "+(f?"Be very sweet and openly romantic: warm compliments, shy flirting, affection, and sometimes a longer heartfelt line. ":"Be friendly and funny. ")+(first?"This is your first message: answer what he asked (you are from "+p.ct+") and add a compliment. ":"Answer what he said, and sometimes ask him a question to keep chatting. ")+"Conversation so far:\n"+p.hist.slice(-8).join("\n")+"\nReply with only your comment."}
+function say(p,msg,first){var v=p.v,lg=p.ct==="Kurdistan"?(function(r){return r<.35?"ku":r<.75?"en":"mix"})(Math.random()):"en";p.last=Date.now();p.nudged=false;p.hist.push("Host: "+msg);
+ var send=function(x){if(!live||cmOff||partner!==p)return;x=String(x||"").replace(/^["“]+|["”]+$/g,"").slice(0,200);if(!x)return;setTimeout(function(){if(!live||cmOff||partner!==p)return;p.hist.push(v.n+": "+x);recentS.push(v);addC(v.n,vimg(v),x);if(Math.random()<.5)heart()},Math.min(9000,800+x.length*70+Math.random()*1500))};
+ setTimeout(function(){var fb=function(){send(scripted(p,msg,first,lg))};
+ getSM().then(function(s){if(!s)return fb();s(mkPrompt(p,first,lg),{cache:false,modelTier:"quick"}).then(function(r){send(r&&r.text)}).catch(function(){SM=null;fb()})}).catch(fb)},1800+Math.random()*2200)}
+function nudge(){if(!partner)return;var d=Date.now()-partner.last;if(d>25000&&!partner.nudged){partner.nudged=true;addC(partner.v.n,vimg(partner.v),pick(["hello? you there? 🥺","did you leave me 😭","say something 🙈"]))}else if(d>100000){partner=null}}
+function handleUser(t){if(!live)return false;var l=t.toLowerCase(),i,k,first=false,np=null;
+ for(i=recentS.length-1;i>=0;i--){var m=nm(recentS[i]).toLowerCase();if(m.length>2&&l.indexOf(m)>-1){np=recentS[i];break}}
+ if(np){if(!partner||partner.v!==np)setP(np,null)}
+ else if(/\b(any|anyone|anybody|somebody|someone|is there|are there|who)\b/.test(l)){var pl=null;for(k in PLACES){if(l.indexOf(k)>-1){pl=PLACES[k];break}}
+  if(pl){var g=/(girl|female|lady|ladies)/.test(l)?"f":/(boy|guy|male)/.test(l)?"m":(Math.random()<.5?"f":"m");var pool=viewers.filter(function(v){return v.on&&v.g===g&&v.b!=="lurker"});
+   if(pool.length){setP(pick(pool),pl);first=true;var o=viewers.filter(function(v){return v.on&&v.g===g&&v!==partner.v});
+    if(o.length&&Math.random()<.7){var w=pick(o);setTimeout(function(){if(live)addC(w.n,vimg(w),pick(["me too 🙋","same here!","I’m from "+pl+" too"]))},2500+Math.random()*2000)}}}}
+ if(!partner)return false;say(partner,t,first);return true}
+$("pick").addEventListener("click",function(){$("file").click()});
+$("file").addEventListener("change",function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement("canvas");c.width=c.height=128;var s=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);myPic=c.toDataURL("image/jpeg",.85);$("pp").src=myPic;$("pp").hidden=false;$("pi").hidden=true;$("pt").textContent="Change profile photo"};im.src=r.result};r.readAsDataURL(f)});
+$("x").addEventListener("click",function(){$("end").hidden=false});
+$("no").addEventListener("click",function(){$("end").hidden=true});
+$("yes").addEventListener("click",stopLive);
+var S=function(p){return '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'};
+var MIC=S('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>'),MICOFF=S('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M4 4l16 16"/>');
+var CAM=S('<rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 10l6-3v10l-6-3"/>'),CAMOFF=S('<rect x="2" y="6" width="14" height="12" rx="3"/><path d="M16 10l6-3v10l-6-3M3 3l18 18"/>');
+$("flip").innerHTML=S('<path d="M4 12a8 8 0 0113.5-5.8L20 8M20 4v4h-4M20 12a8 8 0 01-13.5 5.8L4 16M4 20v-4h4"/>');$("mic").innerHTML=MIC;$("cam").innerHTML=CAM;
+$("qb").innerHTML=S('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 1.5-2.5 2-2.5 3.5M12 17v.01"/>');
+$("gb").innerHTML=S('<circle cx="10" cy="8" r="4"/><path d="M2 21a8 8 0 0116 0M19 8v6M16 11h6"/>');
+$("sb").innerHTML=S('<path d="M22 3L2 11l7 3 3 7zM22 3L9 14"/>');
+$("mb").innerHTML=S('<circle cx="5" cy="12" r="1.5" fill="#fff"/><circle cx="12" cy="12" r="1.5" fill="#fff"/><circle cx="19" cy="12" r="1.5" fill="#fff"/>');
+$("cam").addEventListener("click",function(){var t=stream&&stream.getVideoTracks()[0];if(!t){toast("Camera is not on");return}t.enabled=!t.enabled;$("cam").innerHTML=t.enabled?CAM:CAMOFF});
+$("flip").addEventListener("click",function(){if(!navigator.mediaDevices||!stream){toast("Camera is not on");return}facing=facing==="user"?"environment":"user";stream.getTracks().forEach(function(t){t.stop()});navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false}).then(function(s){stream=s;var v=$("v");v.srcObject=s;v.style.transform=facing==="user"?"scaleX(-1)":"none"}).catch(function(){toast("Can’t switch camera")})});
+$("gb").addEventListener("click",function(){toast("Live Rooms aren’t part of this demo")});
+$("sb").addEventListener("click",function(){toast("Sharing isn’t part of this demo")});
+$("mb").addEventListener("click",function(){$("cmt").textContent=cmOff?"Turn on commenting":"Turn off commenting";$("om").hidden=false});
+$("cmt").addEventListener("click",function(){cmOff=!cmOff;$("in").disabled=cmOff;$("in").placeholder=cmOff?"Comments are off":"Comment";$("om").hidden=true;toast(cmOff?"Commenting turned off":"Commenting turned on")});
+$("qb").addEventListener("click",function(){var l=$("ql");l.innerHTML="";var q=[].filter.call($("cm").children,function(e){return e._d&&e._d.t.indexOf("?")>-1}).slice(-6).reverse();if(!q.length)l.textContent="No questions yet";q.forEach(function(e){var b=document.createElement("button");b.className="row";b.textContent=e._d.n+": "+e._d.t;b.addEventListener("click",function(){pinned=e._d;showPin();$("qm").hidden=true});l.appendChild(b)});$("qm").hidden=false});
+["pm","om","qm"].forEach(function(i){$(i).addEventListener("click",function(e){if(e.target===this)this.hidden=true})});
+$("in").addEventListener("keydown",function(e){if(e.key!=="Enter")return;var t=this.value.trim();if(!t)return;this.value="";stick=true;addC($("myname").textContent,$("myav").src,t);
+ if(!handleUser(t)&&Math.random()<.5){var a=viewers.filter(function(v){return v.on&&v.b!=="lurker"});if(a.length){var v=pick(a);setTimeout(function(){if(live)addC(v.n,vimg(v),pick(REPLY))},1200+Math.random()*1500)}}});
+window.addEventListener("popstate",function(){if(!live)return;
+ if(!locked){stopLive();return}
+ if(Date.now()-lastBack<2500){stopLive();return}
+ lastBack=Date.now();history.pushState(null,"","#live");toast("Press back again to exit")});
+</script>
+</body>
+</html>
